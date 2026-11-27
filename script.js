@@ -15,67 +15,99 @@ function salvarCarrinho(carrinho) {
 
 const botoesAdicionar = document.querySelectorAll(".btn-carrinho[href='carrinho.html']");
 
-for (let i = 0; i < botoesAdicionar.length; i++) {
-    botoesAdicionar[i].addEventListener("click", function (event) {
+botoesAdicionar.forEach(function (botao) {
+    botao.addEventListener("click", function (event) {==
         if (document.body.classList.contains("pagina-sabores") || document.body.classList.contains("pagina-inicio")) {
             event.preventDefault();
         }
 
-        const card = this.closest(".produto-card");
+        const produto = this.closest(".produto-card");
 
-        if (!card) return;
+        if (!produto) return;
 
-        const nomeProduto = card.querySelector("h3").textContent.trim();
+        const nome = produto.querySelector("h3").textContent.trim();
         const carrinho = pegarCarrinho();
 
-        carrinho.push(nomeProduto);
+        carrinho.push(nome);
         salvarCarrinho(carrinho);
 
-        const quantidadeBarraCarrinho = document.querySelector("#quantidade-barra-carrinho");
+        const quantidade = document.querySelector("#quantidade-barra-carrinho");
 
-        if (quantidadeBarraCarrinho) {
-            quantidadeBarraCarrinho.textContent = carrinho.length;
+        if (quantidade) {
+            quantidade.textContent = carrinho.length;
         }
     });
-}
+});
 
-const quantidadeBarraCarrinho = document.querySelector("#quantidade-barra-carrinho");
+const quantidadeBarra = document.querySelector("#quantidade-barra-carrinho");
 
-if (quantidadeBarraCarrinho) {
-    quantidadeBarraCarrinho.textContent = pegarCarrinho().length;
+if (quantidadeBarra) {
+    quantidadeBarra.textContent = pegarCarrinho().length;
 }
 
 const listaCarrinho = document.querySelector("#lista-carrinho");
 const areaPagamento = document.querySelector("#area-pagamento");
 
 function atualizarCarrinho() {
-    const produtosCarrinho = pegarCarrinho();
-    const quantidadeCarrinho = document.querySelector("#quantidade-carrinho");
-    const mensagemCarrinhoVazio = document.querySelector("#carrinho-vazio");
+    const carrinho = pegarCarrinho();
+    const quantidade = document.querySelector("#quantidade-carrinho");
+    const carrinhoVazio = document.querySelector("#carrinho-vazio");
+    const total = document.querySelector("#total-carrinho");
 
-    if (!quantidadeCarrinho || !listaCarrinho || !mensagemCarrinhoVazio || !areaPagamento) return;
+    if (!quantidade || !listaCarrinho || !carrinhoVazio || !areaPagamento) return;
 
-    quantidadeCarrinho.textContent = produtosCarrinho.length;
+    quantidade.textContent = carrinho.length;
+
+    if (total) {
+        total.textContent = "Total: " + (carrinho.length * 10).toLocaleString("pt-BR", {
+            style: "currency",
+            currency: "BRL"
+        });
+    }
+
+    const quantidadeBarra = document.querySelector("#quantidade-barra-carrinho");
+
+    if (quantidadeBarra) {
+        quantidadeBarra.textContent = carrinho.length;
+    }
+
     listaCarrinho.replaceChildren();
 
-    if (produtosCarrinho.length === 0) {
-        mensagemCarrinhoVazio.hidden = false;
+    if (carrinho.length === 0) {
+        carrinhoVazio.hidden = false;
         areaPagamento.hidden = true;
     } else {
-        mensagemCarrinhoVazio.hidden = true;
+        carrinhoVazio.hidden = true;
         areaPagamento.hidden = false;
 
-        let j = 0;
+        let i = 0;
 
-        while (j < produtosCarrinho.length) {
+        while (i < carrinho.length) {
             const item = document.createElement("li");
+            const nome = document.createElement("span");
+            const botaoRemover = document.createElement("button");
+            const indice = i;
 
-            item.className = "list-group-item";
-            item.textContent = produtosCarrinho[j];
+            item.className = "list-group-item item-carrinho";
+            nome.textContent = carrinho[i];
 
+            botaoRemover.className = "btn-remover-item";
+            botaoRemover.type = "button";
+            botaoRemover.textContent = "Remover";
+            botaoRemover.setAttribute("aria-label", "Remover " + carrinho[i] + " do carrinho");
+
+            botaoRemover.addEventListener("click", function () {
+                const carrinhoAtualizado = pegarCarrinho();
+
+                carrinhoAtualizado.splice(indice, 1);
+                salvarCarrinho(carrinhoAtualizado);
+                atualizarCarrinho();
+            });
+
+            item.append(nome, botaoRemover);
             listaCarrinho.appendChild(item);
 
-            j++;
+            i++;
         }
     }
 }
@@ -93,8 +125,8 @@ if (listaCarrinho) {
     }
 }
 
-function validarNome(valor) {
-    return valor.trim().length >= 3;
+function validarNome(nome) {
+    return nome.trim().length >= 3;
 }
 
 function atualizarEstadoCampo(campo, valido) {
@@ -102,7 +134,6 @@ function atualizarEstadoCampo(campo, valido) {
 
     if (valido) {
         campo.classList.add("is-valid");
-        campo.classList.remove("is-invalid");
     } else {
         campo.classList.remove("is-valid");
     }
@@ -126,23 +157,23 @@ if (formularioPagamento) {
         event.preventDefault();
 
         const nome = campoNome.value.trim();
-        const formaPagamento = campoPagamento.value;
-        const confirmacaoPedido = document.querySelector("#confirmacao-pedido");
+        const pagamento = campoPagamento.value;
+        const confirmacao = document.querySelector("#confirmacao-pedido");
 
         const nomeValido = validarNome(nome);
-        const pagamentoValido = formaPagamento !== "";
+        const pagamentoValido = pagamento !== "";
 
         atualizarEstadoCampo(campoNome, nomeValido);
         atualizarEstadoCampo(campoPagamento, pagamentoValido);
 
         if (!nomeValido || !pagamentoValido) {
-            confirmacaoPedido.textContent = "Preencha os campos corretamente.";
-            confirmacaoPedido.hidden = false;
+            confirmacao.textContent = "Preencha os campos corretamente.";
+            confirmacao.hidden = false;
             return;
         }
 
-        confirmacaoPedido.textContent = "Obrigado, " + nome + "! Pedido de demonstração finalizado. Pagamento escolhido: " + formaPagamento + ".";
-        confirmacaoPedido.hidden = false;
+        confirmacao.textContent = "Obrigado, " + nome + "! Pedido finalizado com sucesso. Forma de pagamento " + pagamento + ".";
+        confirmacao.hidden = false;
 
         formularioPagamento.reset();
 
@@ -157,31 +188,31 @@ if (formularioPagamento) {
 const formularioContato = document.querySelector("#form-contato");
 
 if (formularioContato) {
-    const campoNomeContato = document.querySelector("#nome");
-    const mensagemSucesso = document.querySelector("#mensagem-sucesso");
+    const campoNome = document.querySelector("#nome");
+    const mensagem = document.querySelector("#mensagem-sucesso");
 
-    campoNomeContato.addEventListener("input", function () {
-        atualizarEstadoCampo(campoNomeContato, validarNome(campoNomeContato.value));
+    campoNome.addEventListener("input", function () {
+        atualizarEstadoCampo(campoNome, validarNome(campoNome.value));
     });
 
     formularioContato.addEventListener("submit", function (event) {
         event.preventDefault();
 
-        const nome = campoNomeContato.value.trim();
+        const nome = campoNome.value.trim();
         const nomeValido = validarNome(nome);
 
-        atualizarEstadoCampo(campoNomeContato, nomeValido);
+        atualizarEstadoCampo(campoNome, nomeValido);
 
         if (!nomeValido) {
-            mensagemSucesso.textContent = "Digite um nome com pelo menos 3 caracteres.";
-            mensagemSucesso.hidden = false;
+            mensagem.textContent = "Digite um nome com pelo menos 3 caracteres.";
+            mensagem.hidden = false;
             return;
         }
 
-        mensagemSucesso.textContent = "Obrigado, " + nome + "! Sua mensagem foi preenchida.";
-        mensagemSucesso.hidden = false;
+        mensagem.textContent = "Obrigado, " + nome + "! Recebemos sua mensagem.";
+        mensagem.hidden = false;
 
         formularioContato.reset();
-        campoNomeContato.classList.remove("is-valid");
+        campoNome.classList.remove("is-valid");
     });
 }

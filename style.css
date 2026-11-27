@@ -242,6 +242,38 @@ footer p {
 	margin-top: 20px;
 }
 
+.total-carrinho {
+	margin: 16px 0 0;
+	color: #5c3828;
+	font-size: 18px;
+	font-weight: 700;
+	text-align: right;
+}
+
+.item-carrinho {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 16px;
+}
+
+.btn-remover-item {
+	flex-shrink: 0;
+	padding: 6px 12px;
+	border: 1px solid #a85c38;
+	border-radius: 20px;
+	background: transparent;
+	color: #8f4c2f;
+	font: inherit;
+	font-size: 13px;
+}
+
+.btn-remover-item:hover,
+.btn-remover-item:focus-visible {
+	background: #a85c38;
+	color: #fff;
+}
+
 .btn-limpar {
 	border: 1px solid #a85c38;
 	border-radius: 25px;
