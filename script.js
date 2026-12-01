@@ -16,10 +16,8 @@ function salvarCarrinho(carrinho) {
 const botoesAdicionar = document.querySelectorAll(".btn-carrinho[href='carrinho.html']");
 
 botoesAdicionar.forEach(function (botao) {
-    botao.addEventListener("click", function (event) {==
-        if (document.body.classList.contains("pagina-sabores") || document.body.classList.contains("pagina-inicio")) {
-            event.preventDefault();
-        }
+    botao.addEventListener("click", function (event) {
+        event.preventDefault();
 
         const produto = this.closest(".produto-card");
 
